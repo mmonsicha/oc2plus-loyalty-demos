@@ -990,6 +990,25 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
                 </div></div>
               </section>
               </sc-if>
+              <!-- เมนูเพิ่มเติม (หน้าโปรไฟล์): เมนูที่ร้านตั้งเอง จากหลังบ้าน "จัดหน้าแอปสมาชิก" · ชื่อ section ตั้งเองได้ / ซ่อนได้ · ผูกฟีเจอร์ในระบบหรือลิงก์ของร้าน -->
+              <sc-if value="{{ showProfCustom }}" hint-placeholder-val="{{ true }}">
+              <section aria-label="{{ profCustomAria }}">
+                <sc-if value="{{ profCustomHasTitle }}" hint-placeholder-val="{{ true }}">
+                <div style="font:500 18px 'DB HeaventRounded';color:var(--muted);margin:0 2px 8px">{{ profCustomTitle }}</div>
+                </sc-if>
+                <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="margin-top:-1px">
+                  <sc-for list="{{ profCustomItems }}" as="m" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ m.act }}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line-soft);padding:12px 14px;cursor:pointer;font:inherit">
+                    <span style="width:36px;height:36px;flex:none;border-radius:10px;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center"><span style="display:contents"><i data-lucide="{{ m.icon }}" style="width:19px;height:19px"></i></span></span>
+                    <span style="flex:1;min-width:0;display:flex;flex-direction:column">
+                      <span style="font:500 19px/1.2 'DB HeaventRounded';color:var(--ink)">{{ m.label }}</span>
+                    </span>
+                    <span style="display:contents"><i data-lucide="chevron-right" style="width:19px;height:19px;color:var(--faint)"></i></span>
+                  </button>
+                  </sc-for>
+                </div></div>
+              </section>
+              </sc-if>
               <section aria-label="ตั้งค่าและช่วยเหลือ">
                 <div style="font:500 18px 'DB HeaventRounded';color:var(--muted);margin:0 2px 8px">ตั้งค่าและช่วยเหลือ</div>
                 <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="margin-top:-1px">
@@ -3372,6 +3391,11 @@ class Component extends DCLogic {
       {k:'customStyle', label:'รูปแบบปุ่ม (เลือกทั้ง section)', opts:['ไอคอน (สไตล์แอป)','รูปภาพ (ร้านอัปโหลด)','รูปภาพ · ทดสอบรูปโหลดไม่ขึ้น'], def:'ไอคอน (สไตล์แอป)'},
       {k:'customTone', label:'สีปุ่ม (แบบไอคอน · จากชุดสีของธีม)', opts:['ชุดสีของธีม (แต่ละเมนูต่างสี)','สีแบรนด์สีเดียว'], def:'ชุดสีของธีม (แต่ละเมนูต่างสี)'},
       {order:true, label:'เมนู (เรียงตามลำดับที่แสดงบนแอป)'},
+      {head:'เมนูเพิ่มเติม · หน้าโปรไฟล์ (ร้านตั้งค่าเมนูเอง)', sub:'ร้านตั้งชื่อ section เอง เพิ่มเมนูที่ผูกฟีเจอร์ในระบบหรือลิงก์ของร้าน · แสดงได้ไม่เกิน 5 เมนู · ตั้งค่าจากหลังบ้าน "จัดหน้าแอปสมาชิก"'},
+      {k:'profCustomOn', label:'แสดง section เมนูเพิ่มเติม (หน้าโปรไฟล์)', bool:true, def:true},
+      {k:'profCustomTitle', label:'ชื่อ section (เว้นว่าง = ไม่แสดงชื่อ)', text:true, max:CUSTOM_TITLE_MAX, def:'เมนูเพิ่มเติม'},
+      {k:'profCarbon', label:'ดูประวัติ carbon footprint', bool:true, def:true},
+      {k:'profPurchase', label:'ดูประวัติการซื้อ', bool:true, def:true},
       {head:'ร้านเปิดใช้: ส่วนอื่นบนหน้าแรก'},
       {k:'featBanner', label:'แบนเนอร์', bool:true, def:true},
       {k:'featNews', label:'ข่าวสาร', bool:true, def:true},
@@ -5045,6 +5069,15 @@ class Component extends DCLogic {
       newsCats: ['ทั้งหมด','ข่าวสาร','โปรโมชัน'].map(c=>({label:c, pick:()=>this.setState({newsCat:c}), style:chip(s.newsCat===c)})),
       goNewsAll: () => this.push('newsAll'),
       showNearBranch: feat.contact,
+      ...(() => {
+        const on = (v, d) => v === undefined ? d : v !== false;
+        const title = (p.profCustomTitle === undefined ? 'เมนูเพิ่มเติม' : String(p.profCustomTitle)).slice(0, CUSTOM_TITLE_MAX).trim();
+        const items = [
+          on(p.profCarbon, true) && {icon:'globe-asia-australia', label:'ดูประวัติ carbon footprint', act: () => this.flash('เปิดลิงก์ของร้าน: ประวัติ carbon footprint')},
+          on(p.profPurchase, true) && {icon:'shopping-bag', label:'ดูประวัติการซื้อ', act: () => this.flash('เปิดลิงก์ของร้าน: ประวัติการซื้อ')}
+        ].filter(Boolean);
+        return { showProfCustom: on(p.profCustomOn, true) && items.length > 0, profCustomItems: items, profCustomTitle: title, profCustomHasTitle: !!title, profCustomAria: title || 'เมนูเพิ่มเติม' };
+      })(),
       nearSub: STORE_BRANCHES.length+' สาขา',
       goNearBranch: () => this.push('contact'),
       storeBranches: brList.map((b,bi)=>{
