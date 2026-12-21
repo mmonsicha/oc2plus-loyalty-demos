@@ -761,18 +761,15 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
                 <sc-for list="{{ rewards }}" as="r" hint-placeholder-count="6">
-                  <div onClick="{{ r.open }}" style="{{ r.cardStyle }}">
-                    <div style="height:104px;background:var(--surface-3);border-bottom:1px solid var(--line);position:relative">
-                      <img src="{{ r.img }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center center">
-                      <span style="{{ r.tagStyle }}">{{ r.tag }}</span>
+                  <div onClick="{{ r.open }}" aria-disabled="{{ r.dis }}" style="{{ r.cardStyle }}">
+                    <div style="position:relative">
+                      <img src="{{ r.img }}" alt="" loading="lazy" style="display:block;width:100%;height:100px;border-bottom:1px solid var(--line);object-fit:cover;object-position:center center;background:var(--surface-3)">
+                      <sc-if value="{{ r.soon }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:8px;right:8px;font:700 14px 'DB HeaventRounded';border-radius:9999px;padding:2px 10px;background:#1473e1;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)">เร็ว ๆ นี้</span></sc-if>
                     </div>
-                    <div style="padding:10px 12px">
+                    <div style="padding:10px 12px;display:flex;flex-direction:column">
                       <div style="font:500 19px/1.25 'DB HeaventRounded';color:var(--ink)">{{ r.name }}</div>
-                      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">
-                        <span style="{{ r.costStyle }}">{{ r.costText }}</span>
-                        <span style="font:400 16px 'DB HeaventRounded';color:var(--faint)">{{ r.left }}</span>
-                      </div>
-                      <div style="{{ r.stateStyle }}">{{ r.stateText }}</div>
+                      <div style="font:400 16px 'DB HeaventRounded';color:var(--muted);margin-top:4px">{{ r.sub }}</div>
+                      <div style="font:400 15px/1.3 'DB HeaventRounded';color:var(--brand-ink);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.tagLine }}</div>
                     </div>
                   </div>
                 </sc-for>
@@ -1496,18 +1493,15 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
                 <sc-for list="{{ rewards }}" as="r" hint-placeholder-count="6">
-                  <div onClick="{{ r.open }}" style="{{ r.cardStyle }}">
-                    <div style="height:104px;background:var(--surface-3);border-bottom:1px solid var(--line);position:relative">
-                      <img src="{{ r.img }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center center">
-                      <span style="{{ r.tagStyle }}">{{ r.tag }}</span>
+                  <div onClick="{{ r.open }}" aria-disabled="{{ r.dis }}" style="{{ r.cardStyle }}">
+                    <div style="position:relative">
+                      <img src="{{ r.img }}" alt="" loading="lazy" style="display:block;width:100%;height:100px;border-bottom:1px solid var(--line);object-fit:cover;object-position:center center;background:var(--surface-3)">
+                      <sc-if value="{{ r.soon }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:8px;right:8px;font:700 14px 'DB HeaventRounded';border-radius:9999px;padding:2px 10px;background:#1473e1;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)">เร็ว ๆ นี้</span></sc-if>
                     </div>
-                    <div style="padding:10px 12px">
+                    <div style="padding:10px 12px;display:flex;flex-direction:column">
                       <div style="font:500 19px/1.25 'DB HeaventRounded';color:var(--ink)">{{ r.name }}</div>
-                      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">
-                        <span style="{{ r.costStyle }}">{{ r.costText }}</span>
-                        <span style="font:400 16px 'DB HeaventRounded';color:var(--faint)">{{ r.left }}</span>
-                      </div>
-                      <div style="{{ r.stateStyle }}">{{ r.stateText }}</div>
+                      <div style="font:400 16px 'DB HeaventRounded';color:var(--muted);margin-top:4px">{{ r.sub }}</div>
+                      <div style="font:400 15px/1.3 'DB HeaventRounded';color:var(--brand-ink);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.tagLine }}</div>
                     </div>
                   </div>
                 </sc-for>
@@ -3046,7 +3040,10 @@ const REWARDS = [
   {id:'r7', terms:['ใช้ได้ 7 วันนับจากวันที่แลก','อัปไซส์ได้ทุกเมนูเครื่องดื่ม ไม่จำกัดจำนวนแก้ว','แสดงคูปองก่อนชำระเงิน','แลกแล้วคืนแต้มไม่ได้'], img:'assets/rewards/r7-upsize.jpg', name:'อัปไซส์ฟรีทุกแก้ว 7 วัน', cost:450, cat:'สินค้าฟรี', left:'เหลือ 60 สิทธิ์', tag:'', desc:'อัปไซส์เป็นแก้วใหญ่ฟรี ไม่จำกัดจำนวนครั้ง ภายใน 7 วันหลังแลก'},
   {id:'r8', img:'assets/rewards/r8-coupon-20.jpg', name:'คูปองส่วนลด 20%', cost:600, cat:'คูปองส่วนลด', left:'เหลือ 100 สิทธิ์', tag:'', desc:'ส่วนลด 20% สูงสุด 120 บาท ใช้ได้ทั้งหน้าร้านและสั่งล่วงหน้า'}
 ];
-const CATS = ['ทั้งหมด','คูปองส่วนลด','สินค้าฟรี','แลกเป็นเงิน','พาร์ทเนอร์','ลุ้นโชค'];
+// ของรางวัล = 2 ทาง: (1) ร้านเพิ่มเป็นของรางวัลโดยตรง (REWARDS) (2) แคมเปญที่ใช้แต้มแลกได้ (points_reward / points_exchange)
+// ประเภทของรางวัลมีแค่ สินค้า (Physical) กับ แต้ม · รางวัลแบบคูปอง/ส่วนลด/บัตรกำนัล/ลุ้นโชค ซ่อนไว้ก่อน รอเมนูคูปอง (ข้อมูลยังเก็บไว้ใน REWARDS)
+const REWARD_KIND = {r2:'สินค้า', r4:'สินค้า'};
+const CATS = ['ทั้งหมด','สินค้า','แต้ม'];
 const CAMPAIGNS = [
   // แคมเปญซื้อสินค้า (UX/UI): BO เลือกสินค้าร่วมรายการ + แต้มต่อชิ้น → ลูกค้าไม่ต้องกดร่วม ไม่มีปุ่มร่วมแคมเปญ
   // Phase นี้: แคมเปญซื้อสินค้าเป็นการประชาสัมพันธ์ · ลูกค้าซื้อและรับแต้มที่หน้าร้าน (ไม่มีปุ่มแจ้งใบเสร็จในแคมเปญ)
@@ -4076,15 +4073,21 @@ class Component extends DCLogic {
     }));
 
     const affordable = r => s.points >= r.cost;
-    const rewards = REWARDS.filter(r => (s.cat==='ทั้งหมด'||r.cat===s.cat) && (!s.afford || affordable(r)));
+    const isCoupon = c => /คูปอง|ส่วนลด|บัตรกำนัล/.test((c.reward && c.reward.name) || c.title);
+    const REWARD_ITEMS = REWARDS.filter(r => REWARD_KIND[r.id]).map(r => ({...r, rtype:REWARD_KIND[r.id], src:'reward'}))
+      .concat(this.camps().filter(c => (c.type==='points_reward' || c.type==='points_exchange') && !isCoupon(c)).map(c => ({
+        id:'camp:'+c.title, src:'camp', camp:c, img:c.img, cost:c.cost, soon:!!c.soon,
+        name: c.type==='points_exchange' ? c.gain+' '+c.unit : c.reward.name,
+        rtype: c.type==='points_exchange' ? 'แต้ม' : 'สินค้า', left: c.soon ? '' : 'ถึง '+String(c.period).replace(/^.*–\s*/,'')
+      }))).sort((a,b)=>(!!a.soon)-(!!b.soon));
+    const rewards = REWARD_ITEMS.filter(r => (s.cat==='ทั้งหมด'||r.rtype===s.cat) && (!s.afford || (affordable(r) && !r.soon)));
+    // การ์ดของรางวัล = โครงเดียวกับการ์ดในหน้า "แคมเปญทั้งหมด" (รูป · ชื่อ · บรรทัดรอง · บรรทัดสีแบรนด์)
     const rewardVM = r => ({
-      name:r.name, img:r.img, costText: fmt(r.cost)+' คะแนน', left:r.left, tag:r.tag,
-      cardStyle:'background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;opacity:'+(affordable(r)?1:.62),
-      tagStyle: r.tag ? 'position:absolute;top:8px;left:8px;background:var(--surface);border:1px solid var(--line);border-radius:9999px;padding:1px 9px;font:700 15px \'DB HeaventRounded\';color:var(--warn-ink)' : 'display:none',
-      costStyle:'font:700 19px \'DB HeaventRounded\';color:'+(affordable(r)?'var(--brand-ink)':'var(--faint)'),
-      stateStyle:'font:400 16px \'DB HeaventRounded\';margin-top:4px;color:'+(affordable(r)?'var(--ok-ink)':'var(--faint)'),
-      stateText: affordable(r) ? 'แลกได้' : 'ขาดอีก '+fmt(r.cost-s.points)+' แต้ม',
-      open: () => this.setState(st=>({selected:r, delivery:'pickup', stack:[...st.stack,'reward']}))
+      name:r.name, img:r.img, costText: fmt(r.cost)+' คะแนน', soon:!!r.soon, dis:String(!!r.soon),
+      sub: r.soon ? 'เริ่ม '+r.camp.startText : 'ใช้ '+fmt(r.cost)+' แต้ม' + (affordable(r) ? '' : ' · ขาดอีก '+fmt(r.cost-s.points)),
+      tagLine: [r.rtype, r.left].filter(Boolean).join(' · '),
+      cardStyle:'background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:'+(r.soon?'default;opacity:.6':'pointer'),
+      open: () => { if(r.soon) return; if(r.src==='camp') this.setState(st=>({camp:r.camp, campExAsk:false, stack:[...st.stack,'campaign']})); else this.setState(st=>({selected:r, delivery:'pickup', stack:[...st.stack,'reward']})); }
     });
 
     const themeName = s.theme || (p.theme === 'มืด' ? 'dark' : 'light');
@@ -4745,7 +4748,7 @@ class Component extends DCLogic {
       campTags: (camp.tags||[]).map(t=>({label:'#'+t, aria:'ดูแคมเปญที่มีแท็ก '+t, go: () => this.setState(st=>{ const i=st.stack.lastIndexOf('campaignsAll'); return {campQ:t, campCat:'ทั้งหมด', stack: i>=0 ? st.stack.slice(0,i+1) : [...st.stack.filter(x=>x!=='campaign'),'campaignsAll']}; })})),
       ...this.cjVals(),
       campTitle:(s.camp||CAMPAIGNS[0]).title, campImg:(s.camp||CAMPAIGNS[0]).img, campSub:(s.camp||CAMPAIGNS[0]).sub, campDetail:(s.camp||CAMPAIGNS[0]).detail,
-      topRewards: REWARDS.filter(r=>s.points>=r.cost).slice(0,4).map(rewardVM),
+      topRewards: REWARD_ITEMS.filter(r=>!r.soon && s.points>=r.cost).slice(0,4).map(rewardVM),
       rewards: rewards.map(rewardVM),
       rewardCountText: rewards.length+' รายการ',
       cats: CATS.map(c=>({label:c, style:chip(s.cat===c), pick:()=>this.setState({cat:c})})),
@@ -5203,7 +5206,7 @@ class Component extends DCLogic {
       }); },
       bars: Array.from({length:28},(_,i)=>({style:'width:'+[2,4,2,5,3,2,6,2,4,3][i%10]+'px;height:42px;background:'+(i%3===1?'#fff':'#1f2937')})),
 
-      selCat: sel.cat, selTag: sel.tag || '', selHasTag: !!sel.tag,
+      selCat: sel.rtype || REWARD_KIND[sel.id] || sel.cat, selTag: sel.tag || '', selHasTag: !!sel.tag,
       selCatStyle: "font:700 15px 'DB HeaventRounded';border-radius:9999px;padding:2px 10px;background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--brand-line)",
       selMyPts: fmt(s.points),
       selTerms: (sel.terms || ['ใช้ได้ถึง 31 ธ.ค. 2569','ใช้ได้ทุกสาขา','1 สิทธิ์ต่อ 1 บิล','แลกแล้วคืนแต้มไม่ได้']).map(t=>({t})),
