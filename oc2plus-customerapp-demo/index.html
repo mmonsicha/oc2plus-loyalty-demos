@@ -2026,12 +2026,14 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
               </div>
             </sc-if>
           </section>
+          <sc-if value="{{ cjCanConfirm }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+              <button type="button" onClick="{{ cjRcvOpen }}" style="width:100%;border:0;border-radius:8px;padding:13px;font:700 19px 'DB HeaventRounded';cursor:pointer;background:#1473e1;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><span style="display:contents"><i data-lucide="check-circle-2" style="width:22px;height:22px"></i></span>ได้รับของแล้ว</button>
+              <div style="font:400 15px/1.4 'DB HeaventRounded';color:var(--muted);text-align:center">ไม่ได้กดยืนยันภายใน 7 วันหลังร้านส่ง ระบบจะยืนยันให้อัตโนมัติ</div>
+            </div>
+          </sc-if>
         </div>
         <div style="padding:12px 20px 18px;background:var(--surface);border-top:1px solid var(--line);flex:none;display:flex;flex-direction:column;gap:10px">
-          <sc-if value="{{ cjCanConfirm }}" hint-placeholder-val="{{ false }}">
-            <button type="button" onClick="{{ cjRcvOpen }}" style="width:100%;border:0;border-radius:8px;padding:13px;font:700 19px 'DB HeaventRounded';cursor:pointer;background:#1473e1;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><span style="display:contents"><i data-lucide="check-circle-2" style="width:22px;height:22px"></i></span>ได้รับของแล้ว</button>
-            <div style="font:400 15px/1.4 'DB HeaventRounded';color:var(--muted);text-align:center;margin-top:-2px">ไม่ได้กดยืนยันภายใน 7 วันหลังร้านส่ง ระบบจะยืนยันให้อัตโนมัติ</div>
-          </sc-if>
           <button type="button" onClick="{{ cjBtn1 }}" style="{{ cjBtn1Style }}">{{ cjBtn1Label }}</button>
           <sc-if value="{{ cjHasBtn2 }}" hint-placeholder-val="{{ true }}">
             <button type="button" onClick="{{ cjBtn2 }}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;font:500 18px 'DB HeaventRounded';cursor:pointer;background:var(--surface);color:var(--ink)">{{ cjBtn2Label }}</button>
