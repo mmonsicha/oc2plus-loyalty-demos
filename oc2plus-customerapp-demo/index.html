@@ -2036,10 +2036,13 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
         <div style="padding:12px 20px 18px;background:var(--surface);border-top:1px solid var(--line);flex:none;display:flex;flex-direction:column;gap:10px">
           <sc-if value="{{ cjCanConfirm }}" hint-placeholder-val="{{ false }}">
             <button type="button" onClick="{{ cjRcvOpen }}" style="width:100%;border:0;border-radius:8px;padding:13px;font:700 19px 'DB HeaventRounded';cursor:pointer;background:#1473e1;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px"><span style="display:contents"><i data-lucide="check-circle-2" style="width:22px;height:22px"></i></span>ได้รับของแล้ว</button>
+            <button type="button" onClick="{{ cjRcvHelp }}" style="align-self:center;border:0;background:none;padding:4px 8px;font:500 18px 'DB HeaventRounded';color:var(--brand-ink);cursor:pointer;text-decoration:underline">ยังไม่ได้รับของ / ของมีปัญหา? ติดต่อร้าน</button>
           </sc-if>
-          <button type="button" onClick="{{ cjBtn1 }}" style="{{ cjBtn1Style }}">{{ cjBtn1Label }}</button>
+          <sc-if value="{{ cjNoConfirm }}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{ cjBtn1 }}" style="{{ cjBtn1Style }}">{{ cjBtn1Label }}</button>
           <sc-if value="{{ cjHasBtn2 }}" hint-placeholder-val="{{ true }}">
             <button type="button" onClick="{{ cjBtn2 }}" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:12px;font:500 18px 'DB HeaventRounded';cursor:pointer;background:var(--surface);color:var(--ink)">{{ cjBtn2Label }}</button>
+          </sc-if>
           </sc-if>
         </div>
       </sc-if>
@@ -2055,7 +2058,6 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
             <button type="button" onClick="{{ cjRcvCancel }}" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:12px;font:700 19px 'DB HeaventRounded';cursor:pointer;background:var(--surface);color:var(--ink-2)">ยกเลิก</button>
             <button type="button" onClick="{{ cjRcvOk }}" style="flex:1;border:0;border-radius:8px;padding:13px;font:700 19px 'DB HeaventRounded';cursor:pointer;background:#1473e1;color:#fff">ยืนยันได้รับแล้ว</button>
           </div>
-          <button type="button" onClick="{{ cjRcvHelp }}" style="align-self:center;border:0;background:none;padding:6px 8px;font:500 18px 'DB HeaventRounded';color:var(--brand-ink);cursor:pointer;text-decoration:underline">ยังไม่ได้รับของ / ของมีปัญหา? ติดต่อร้าน</button>
         </div>
       </sc-if>
 
@@ -3848,6 +3850,7 @@ class Component extends DCLogic {
       cjSuccIcon: succ.icon, cjSuccTitle: succ.title, cjSuccSub: succ.sub,
       // ยืนยันรับของ (ส่งไปบ้าน): ระบบยังเชื่อมขนส่งไม่ได้ → สมาชิกกดยืนยันเองเมื่อได้รับของ · ไม่กดภายใน 7 วันหลังร้านส่ง ระบบยืนยันให้อัตโนมัติ
       cjCanConfirm: kind==='ship' && !!order && order.status==='shipping',
+      cjNoConfirm: !(kind==='ship' && !!order && order.status==='shipping'),
       cjRcvAsk: kind==='ship' && !!order && order.status==='shipping' && !!cj.rcvAsk,
       cjRcvName: order ? order.name : '',
       cjRcvOpen: () => this.setState(x=>({cj:{...x.cj, rcvAsk:true}})),
