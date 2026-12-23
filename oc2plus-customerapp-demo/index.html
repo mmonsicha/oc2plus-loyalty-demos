@@ -936,15 +936,15 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
                 </div></div>
               </section>
               <sc-if value="{{ profMemberOn }}" hint-placeholder-val="{{ true }}">
-              <section aria-label="แต้มและสิทธิ์สมาชิก">
-                <div style="font:500 18px 'DB HeaventRounded';color:var(--muted);margin:0 2px 8px">แต้มและสิทธิ์สมาชิก</div>
+              <section aria-label="{{ profMemberHead }}">
+                <div style="font:500 18px 'DB HeaventRounded';color:var(--muted);margin:0 2px 8px">{{ profMemberHead }}</div>
                 <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="margin-top:-1px">
                   <sc-if value="{{ histInProfile }}" hint-placeholder-val="{{ true }}">
                   <button type="button" onClick="{{ goHistory }}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line-soft);padding:12px 14px;cursor:pointer;font:inherit">
                     <span style="width:36px;height:36px;flex:none;border-radius:10px;background:var(--brand-soft);color:var(--brand-ink);display:flex;align-items:center;justify-content:center"><span style="display:contents"><i data-lucide="history" style="width:19px;height:19px"></i></span></span>
                     <span style="flex:1;min-width:0;display:flex;flex-direction:column">
-                      <span style="font:500 19px/1.2 'DB HeaventRounded';color:var(--ink)">{{ t.historyRow }}</span>
-                      <!-- ซ่อนไว้ก่อน: บรรทัด "คงเหลือ X คะแนน" -->
+                      <span style="font:500 19px/1.2 'DB HeaventRounded';color:var(--ink)">{{ t.historyTitle }}</span>
+                      <span style="font:400 16px 'DB HeaventRounded';color:var(--muted)">คงเหลือ {{ pointsText }} คะแนน</span>
                     </span>
                     <span style="display:contents"><i data-lucide="chevron-right" style="width:19px;height:19px;color:var(--faint)"></i></span>
                   </button>
@@ -3254,7 +3254,7 @@ const LOCALES = {
     nearExpiry:'ใกล้หมดอายุ', showCard:'แสดงบัตรสมาชิก', playTitle:'เล่นสนุก ได้แต้มฟรี',
     campaignsTitle:'แคมเปญสนุกๆ ที่ร่วมได้', seeAll:'ดูทั้งหมด', redeemTitle:'แต้มคุณแลกอะไรได้บ้างนะ',
     rewardTitle:'ของรางวัลสุดพิเศษ', rewardSearch:'ค้นหาของรางวัล', affordOnly:'แสดงเฉพาะที่แลกได้',
-    historyTitle:'ประวัติแต้ม', historyRow:'ประวัติการรับและใช้แต้ม', earnedThisMonth:'ได้รับเดือนนี้', usedThisMonth:'ใช้ไปเดือนนี้', pointsBalance:'คะแนนสะสมคงเหลือ',
+    historyTitle:'ประวัติแต้ม', earnedThisMonth:'ได้รับเดือนนี้', usedThisMonth:'ใช้ไปเดือนนี้', pointsBalance:'คะแนนสะสมคงเหลือ',
     profileTitle:'ข้อมูลส่วนตัว', memberSince:'สมาชิกตั้งแต่', addressBook:'สมุดที่อยู่', settings:'การตั้งค่า',
     settingsSub:'ธีม, ภาษา, การแจ้งเตือน', other:'อื่นๆ', helpCenter:'ศูนย์ช่วยเหลือ', terms:'เงื่อนไขและนโยบาย PDPA', logout:'ออกจากระบบ',
     theme:'ธีมการแสดงผล', light:'สว่าง', dark:'มืด', language:'ภาษา', notifByCategory:'แจ้งเตือนตามหมวด', notifOther:'การแจ้งเตือนอื่นๆ',
@@ -3267,7 +3267,7 @@ const LOCALES = {
     nearExpiry:'Expiring soon', showCard:'Show member card', playTitle:'Play & earn free points',
     campaignsTitle:'Fun campaigns for you', seeAll:'See all', redeemTitle:'What your points can get you',
     rewardTitle:'Featured rewards', rewardSearch:'Search rewards', affordOnly:'Show what I can afford',
-    historyTitle:'Points history', historyRow:'Points earned & used', earnedThisMonth:'Earned this month', usedThisMonth:'Used this month', pointsBalance:'Points balance',
+    historyTitle:'Points history', earnedThisMonth:'Earned this month', usedThisMonth:'Used this month', pointsBalance:'Points balance',
     profileTitle:'Personal info', memberSince:'Member since', addressBook:'Address book', settings:'Settings',
     settingsSub:'Theme, language, notifications', other:'Other', helpCenter:'Help center', terms:'Terms & PDPA policy', logout:'Log out',
     theme:'Appearance', light:'Light', dark:'Dark', language:'Language', notifByCategory:'Notifications by category', notifOther:'Other notifications',
@@ -4724,9 +4724,11 @@ class Component extends DCLogic {
       nav4Label: standardUp ? L.navReward : L.navHistory, nav4Icon: standardUp ? 'wallet' : 'history', nav4Style: nav(standardUp ? 'reward' : 'history'),
       nav4Go: standardUp ? go('reward') : goHist,
       navProfileHi: nav(standardUp && s.tab==='history' ? 'history' : 'profile'),
-      histInProfile: standardUp, histShowBack: standardUp,
+      histInProfile: false /* ซ่อน: หน้าแรกมีทางเข้าประวัติแต้มแล้ว */, histShowBack: standardUp,
       profCouponOn: standardUp && feat.couponReady, profCouponSub: s.coupons.length ? 'พร้อมใช้ '+s.coupons.length+' ใบ' : 'ยังไม่มีคูปอง',
-      profMemberOn: standardUp || premiumUp, noop: () => {},
+      profMemberOn: premiumUp || (standardUp && feat.couponReady),
+      // หัวข้อตามเมนูที่เหลือ: ระดับสมาชิกอย่างเดียว / คูปองอย่างเดียว / ทั้งคู่
+      profMemberHead: premiumUp && standardUp && feat.couponReady ? 'สิทธิ์ของฉัน' : premiumUp ? 'ระดับสมาชิก' : 'คูปอง', noop: () => {},
       histBack: () => this.setState(st=>({tab: st.histFrom && st.histFrom!=='history' ? st.histFrom : 'profile', stack:[]})),
       navRewardLabel: standardUp ? L.navReward : 'คูปอง',
       navRewardIcon: standardUp ? 'gift' : 'ticket',
