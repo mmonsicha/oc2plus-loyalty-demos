@@ -1999,6 +1999,10 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
               </div>
               <h1 style="margin:14px 0 4px;font:700 25px/1.3 'DB HeaventRounded';color:var(--ink)">{{ cjSuccTitle }}</h1>
               <div style="font:400 17px/1.45 'DB HeaventRounded';color:var(--muted)">{{ cjSuccSub }}</div>
+              <sc-if value="{{ cjShipSteps }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:6px;margin-top:14px"><sc-for list="{{ cjShipStepList }}" as="st" hint-placeholder-count="3"><span style="{{ st.bar }}"></span></sc-for></div>
+                <div style="display:flex;gap:6px;margin-top:6px"><sc-for list="{{ cjShipStepList }}" as="st" hint-placeholder-count="3"><span style="{{ st.lbl }}">{{ st.label }}</span></sc-for></div>
+              </sc-if>
             </div>
             <div style="position:relative;height:0;border-top:1px dashed var(--line);margin:0 18px">
               <div aria-hidden="true" style="position:absolute;left:-19px;top:-11px;width:11px;height:22px;overflow:hidden"><div style="width:22px;height:22px;box-sizing:border-box;border-radius:9999px;background:var(--surface-2);border:1px solid var(--line);margin-left:-11px"></div></div>
@@ -3173,12 +3177,10 @@ const MY_SEED = {
     {code:'ACT-1412-0006', status:'active', placedAt:'9 ธ.ค. 2569 18:30', seed:true},
     {code:'ACT-1011-0003', status:'used', doneDate:'10 พ.ย. 2569', placedAt:'2 พ.ย. 2569 12:05', seed:true, event:{name:'Latte Art Workshop', when:'อา. 10 พ.ย. 2569 · 14:00–16:00', place:'สาขาบางนา'}}
   ],
-  rcodes: [
-    {code:'CPN-2612-0005', name:'ส่วนลดเป็นเงิน 100 บาท', img:'assets/rewards/r3-cash-100.jpg', cost:800, exp:'31 ธ.ค. 2569', status:'active', src:'แลกรางวัล', placedAt:'5 ธ.ค. 2569 12:00', seed:true}
-  ],
+  rcodes: [], // รางวัลตอนนี้มีแค่ 2 ประเภท: สินค้า กับ แต้ม · ไม่มีรางวัลแบบโค้ดส่วนลด
   log: [
     {kind:'burn', day:'6', mon:'ธ.ค.', title:'แลก แก้ว Reusable OC2 Plus', meta:'15:10 · รับที่สาขาสยามสแควร์', pts:-500, bal:1850, ref:{t:'order', id:'OC2P2026000011'}, seed:true},
-    {kind:'burn', day:'5', mon:'ธ.ค.', title:'แลก ส่วนลดเป็นเงิน 100 บาท', meta:'12:00 · ใช้ได้ถึง 31 ธ.ค. 2569', pts:-800, bal:2350, ref:{t:'code', id:'CPN-2612-0005'}, seed:true},
+    {kind:'burn', day:'5', mon:'ธ.ค.', title:'แลก 40 Diamond', meta:'12:00 · ได้รับ Diamond ทันที', pts:-800, bal:2350, seed:true},
     {kind:'burn', day:'3', mon:'ธ.ค.', title:'แลก แก้วน้ำเก็บความเย็น 20 oz', meta:'10:20 · จากแคมเปญ · ส่งถึงบ้าน', pts:-500, bal:3150, ref:{t:'order', id:'OC2P2026000010'}, seed:true},
     {kind:'earn', day:'17', mon:'พ.ย.', title:'คืนแต้ม: ไม่ได้มารับของรางวัล', meta:'แก้ว Reusable OC2 Plus · OC2P2026000007', pts:500, bal:3650, ref:{t:'order', id:'OC2P2026000007'}, seed:true}
   ]
@@ -3596,17 +3598,17 @@ class Component extends DCLogic {
     const out = [];
     s.orders.filter(keep).forEach(o=>{
       const pick = o.method==='pickup';
-      const tab = pick ? ({preparing:'ใช้ได้', received:'สำเร็จแล้ว', expired:'หมดอายุ'})[o.status] : ({preparing:'จัดส่ง', shipping:'จัดส่ง', delivered:'สำเร็จแล้ว'})[o.status];
+      const tab = pick ? ({preparing:'ใช้ได้', received:'สำเร็จแล้ว', expired:'หมดอายุ'})[o.status] : ({preparing:'ใช้ได้', shipping:'ใช้ได้', delivered:'สำเร็จแล้ว'})[o.status];
       const note = pick ? ({preparing: 'รับที่'+o.branch+(o.left ? ' · '+o.left.replace('อีก','เหลือ') : ''), received:'รับของแล้ว '+(o.doneDate||''), expired:'ไม่ได้มารับ · คืนแต้มแล้ว'})[o.status]
-                        : ({preparing:'ร้านกำลังจัดเตรียม', shipping:'ร้านส่งแล้ว · ได้รับแล้วกดยืนยันรับของ', delivered:'ได้รับแล้ว '+(o.doneDate||'')})[o.status];
+                        : ({preparing:'ส่งไปบ้าน · ร้านกำลังเตรียมส่งของ', shipping:'ส่งไปบ้าน · ได้รับแล้วกดยืนยันรับของ', delivered:'ได้รับแล้ว '+(o.doneDate||'')})[o.status];
       out.push({ref:{t:'order', id:o.no}, tab, name:o.name, img:o.img, meta:(o.src==='แคมเปญ' || (o.c && !o.c.fromReward) ? 'จากแคมเปญ' : 'แลกรางวัล')+' · '+o.placedAt,
-        note, urgent: pick && o.status==='preparing' && (o.leftDays||7)<=2, chip: pick ? ({preparing:'รอรับที่ร้าน', received:'รับแล้ว', expired:'หมดอายุ'})[o.status] : ({preparing:'รอจัดส่ง', shipping:'รอยืนยันรับ', delivered:'ได้รับแล้ว'})[o.status], sort: pick && o.status==='preparing' ? (o.leftDays||7) : 50});
+        note, tone: !pick && o.status!=='delivered' ? 'brand' : '', urgent: pick && o.status==='preparing' && (o.leftDays||7)<=2, chip: pick ? ({preparing:'รอรับที่ร้าน', received:'รับแล้ว', expired:'หมดอายุ'})[o.status] : ({preparing:'เตรียมส่งของ', shipping:'ร้านส่งแล้ว', delivered:'ได้รับแล้ว'})[o.status], sort: pick && o.status==='preparing' ? (o.leftDays||7) : 50});
     });
     (this.actCampOn() ? s.passes : []).filter(keep).forEach(p=>{
       const ev = p.event || act.event || {};
       out.push({ref:{t:'pass', id:p.code}, tab:({active:'ใช้ได้', used:'สำเร็จแล้ว', expired:'หมดอายุ'})[p.status], name:'สิทธิ์: '+(ev.name||'เข้าร่วมกิจกรรม'), img: act.img || 'assets/rewards/r5-lucky-draw.jpg',
         meta:'จากแคมเปญ · '+p.placedAt, note: p.status==='active' ? (ev.when||'') : p.status==='used' ? 'ใช้สิทธิ์แล้ว '+(p.doneDate||'') : 'เลยวันกิจกรรมแล้ว', urgent:false,
-        chip:({active:'รอใช้', used:'ใช้แล้ว', expired:'หมดอายุ'})[p.status], sort:3});
+        chip:({active:'รอใช้สิทธิ์', used:'ใช้แล้ว', expired:'หมดอายุ'})[p.status], sort:3});
     });
     (s.claims||[]).filter(x=>x.status!=='claimed').forEach(x=>{
       const exp = x.status==='expired';
@@ -3733,7 +3735,7 @@ class Component extends DCLogic {
           : {icon:'badge-check', title:'ร่วมแคมเปญสำเร็จ ได้สิทธิ์เข้าร่วมกิจกรรม', sub:'แสดงหน้าจอนี้กับพนักงานที่หน้างาน'},
       ship: order && order.status==='shipping' ? {icon:'truck', title:'ร้านส่งของรางวัลแล้ว', sub:'เมื่อได้รับของแล้ว กดปุ่ม "ได้รับของแล้ว" เพื่อยืนยัน'}
           : order && order.status==='delivered' ? {icon:'check-circle-2', title:'ได้รับของรางวัลแล้ว', sub:(order.autoConfirm ? 'ระบบยืนยันรับอัตโนมัติ ' : 'คุณยืนยันรับของแล้ว ')+(order.doneDate||'')}
-          : {icon:'truck', title:'ร้านค้ากำลังจัดเตรียมของจัดส่งนะคะ!', sub:'ได้รับภายใน 3–5 วันทำการ เมื่อจัดส่งแล้วจะแจ้งเลขพัสดุทาง LINE'},
+          : {icon:'truck', title:'ร้านค้ากำลังจัดเตรียมของจัดส่งนะคะ!', sub:'ได้รับภายใน 3–5 วันทำการ เมื่อร้านส่งของแล้วจะแจ้งทาง LINE'},
       code: rcode && rcode.status==='used' ? {icon:'ticket', title:'ใช้สิทธิ์แล้ว', sub:'ใช้ส่วนลดนี้ไปแล้ว'}
           : rcode && rcode.status==='expired' ? {icon:'ticket', title:'หมดอายุแล้ว', sub:'สิทธิ์นี้หมดอายุ '+rcode.exp}
           : {icon:'ticket', title:'เย้! แลกสำเร็จแล้ว', sub:'เก็บไว้ในรางวัลของฉัน ใช้ได้ที่เคาน์เตอร์ทุกสาขา'},
@@ -3838,11 +3840,17 @@ class Component extends DCLogic {
       cjMemberName: s.displayName || ((s.form.first||s.form.last) ? (s.form.first+' '+s.form.last).trim() : 'สมชาย ใจดี'),
       cjSimReceive: () => this.setState(x=>({orders: x.orders.map(o=>o.no===cj.orderNo ? {...o, status:'received'} : o)})),
       cjAck: fromList ? (() => this.setState(x=>({cj:null, stack:x.stack.slice(0,-1)}))) : closeHome,
-      cjNotFromList: !fromList, cjGoMy: () => goMy(order && order.method==='ship' ? 'จัดส่ง' : 'ใช้ได้'),
+      cjNotFromList: !fromList, cjGoMy: () => goMy('ใช้ได้'),
       cjPickCodeHint: expired || received ? 'เลขที่ออเดอร์' : 'ให้พนักงานสแกน QR หรือแจ้งเลขนี้',
       // success
       cjSuccIcon: succ.icon, cjSuccTitle: succ.title, cjSuccSub: succ.sub,
       // ยืนยันรับของ (ส่งไปบ้าน): ระบบยังเชื่อมขนส่งไม่ได้ → สมาชิกกดยืนยันเองเมื่อได้รับของ · ไม่กดภายใน 7 วันหลังร้านส่ง ระบบยืนยันให้อัตโนมัติ
+      // ไทม์ไลน์ในตั๋ว (ส่งไปบ้าน): เตรียมส่งของ → ร้านส่งแล้ว → ได้รับแล้ว
+      cjShipSteps: kind==='ship',
+      cjShipStepList: (()=>{ const at = !order ? 0 : ({preparing:0, shipping:1, delivered:2})[order.status] || 0, done = order && order.status==='delivered';
+        return ['เตรียมส่งของ','ร้านส่งแล้ว','ได้รับแล้ว'].map((label,i)=>{ const col = i>at ? 'var(--line)' : done ? 'var(--ok-ink)' : i===at ? 'var(--warn-ink)' : 'var(--ok-ink)';
+          return {label, bar:'flex:1;height:6px;border-radius:9999px;background:'+col,
+            lbl:"flex:1;font:"+(i===at?'700':'400')+" 15px 'DB HeaventRounded';text-align:"+(i===0?'left':i===2?'right':'center')+";color:"+(i>at?'var(--faint)':col)}; }); })(),
       cjCanConfirm: kind==='ship' && !!order && order.status==='shipping',
       cjNoConfirm: !(kind==='ship' && !!order && order.status==='shipping'),
       cjRcvAsk: kind==='ship' && !!order && order.status==='shipping' && !!cj.rcvAsk,
@@ -3868,7 +3876,7 @@ class Component extends DCLogic {
           points:   {ref:c.code ? 'โค้ด' : 'รับแต้ม', refV:c.code||'', rows:[R('แคมเปญ', c.title, true), R('แต้มคงเหลือ', fmt(s.points)+' แต้ม')], tk:'ได้รับ', tv:'+'+fmt(c.gain||0)+' แต้ม'},
           exchange: {ref:'แลกแต้ม', refV:'', rows:[R('แคมเปญ', c.title, true), R('ใช้แต้ม', '−'+fmt(c.cost||0)+' แต้ม'), R('แต้มคงเหลือ', fmt(s.points)+' แต้ม'), R((c.unit||'')+' คงเหลือ', fmt(s.diamonds))], tk:'ได้รับ', tv:'+'+fmt(c.gain||0)+' '+(c.unit||'')},
           receipt:  {ref:'ใบเสร็จ', refV:rc.no, rows:[R('แคมเปญ', c.title, true), R('ยอดซื้อ', fmt(Number(rc.amount)||0)+' บาท'), R('วันที่ซื้อ', (()=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(rc.date||''); return m ? (+m[3])+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+m[2]-1]+' '+(+m[1]+543) : (rc.date||'-'); })()), R('สถานะ', 'รอร้านค้าอนุมัติ')], tk:'คาดว่าจะได้', tv:'~'+fmt(est)+' แต้ม'},
-          ship:     {ref:'เลขที่ออเดอร์', refV:order ? order.no : '', rows:[R('ของรางวัล', order ? order.name : '', true), R('แลกด้วย', order ? (order.cost ? fmt(order.cost)+' แต้ม' : 'โค้ด '+order.code) : ''), R('ส่งไปที่', order ? order.addr : ''), ...(order && order.tracking ? [R('ขนส่ง', order.carrier||''), R('เลขพัสดุ', order.tracking, true)] : [])], tk:'สถานะ', tv: order ? ({shipping:'ส่งแล้ว รอยืนยันรับ', delivered:'ได้รับแล้ว'})[order.status] || 'กำลังจัดเตรียม' : 'กำลังจัดเตรียม'},
+          ship:     {ref:'เลขที่ออเดอร์', refV:order ? order.no : '', rows:[R('ของรางวัล', order ? order.name : '', true), R('แลกด้วย', order ? (order.cost ? fmt(order.cost)+' แต้ม' : 'โค้ด '+order.code) : ''), R('ส่งไปที่', order ? order.addr : '')], tk:'สถานะ', tv: order ? ({shipping:'ส่งแล้ว รอยืนยันรับ', delivered:'ได้รับแล้ว'})[order.status] || 'กำลังจัดเตรียม' : 'กำลังจัดเตรียม'},
           code:     {ref:'แลกรางวัล', refV:'', rows:[R('ของรางวัล', rcode ? rcode.name : c.title, true), R('ใช้แต้ม', '−'+fmt(rcode ? rcode.cost : c.cost)+' แต้ม'), R('ใช้ได้ถึง', rcode ? rcode.exp : '31 ธ.ค. 2569')], tk:'รหัสส่วนลด', tv: rcode ? rcode.code : ''},
           activity: {ref:'สิทธิ์เข้าร่วมกิจกรรม', refV:'', rows:[R('กิจกรรม', c.event ? c.event.name : '', true), R('วันเวลา', c.event ? c.event.when : ''), R('สถานที่', c.event ? c.event.place : ''), R('ผู้เข้าร่วม', s.displayName || ((s.form.first||s.form.last) ? (s.form.first+' '+s.form.last).trim() : 'สมชาย ใจดี'))], tk:'รหัสสิทธิ์', tv:passCode}
         })[kind] || {ref:'', refV:'', rows:[], tk:'', tv:''};
@@ -3885,7 +3893,7 @@ class Component extends DCLogic {
         const back = () => this.setState(x=>({cj:null, qrZoom:null, stack:x.stack.slice(0,-1)}));
         const more = c.fromReward ? (() => this.setState({cj:null, qrZoom:null, stack:[], tab:'catalog'})) : (() => this.setState({cj:null, qrZoom:null, stack:['campaignsAll'], tab:'home'}));
         if(fromList) return {cjBtn1Label:'กลับไปรางวัลของฉัน', cjBtn1:back, cjHasBtn2:false, cjBtn2Label:'', cjBtn2:back};
-        if(kind==='ship' || kind==='activity' || kind==='code') return {cjBtn1Label:'กลับหน้าแรก', cjBtn1:closeHome, cjHasBtn2:true, cjBtn2Label:'ดูในรางวัลของฉัน', cjBtn2:() => goMy(kind==='ship' ? 'จัดส่ง' : 'ใช้ได้')};
+        if(kind==='ship' || kind==='activity' || kind==='code') return {cjBtn1Label:'กลับหน้าแรก', cjBtn1:closeHome, cjHasBtn2:true, cjBtn2Label:'ดูในรางวัลของฉัน', cjBtn2:() => goMy('ใช้ได้')};
         return {cjBtn1Label:'กลับหน้าแรก', cjBtn1:closeHome, cjHasBtn2:true, cjBtn2Label: c.fromReward ? 'แลกรางวัลอื่นต่อ' : 'ดูแคมเปญอื่น', cjBtn2:more};
       })()
     };
@@ -5263,23 +5271,23 @@ class Component extends DCLogic {
           cj:{c:this.rewardCamp(r), stage:'success', kind:'code', codeId:code, hist:[], doneAt:r.placedAt},
           stack:[...st.stack.filter(x=>x!=='confirm' && x!=='reward'), 'cj']})); this.icons(); },
       ...(()=>{
-        const items = this.myItems(), TABS = ['ใช้ได้','จัดส่ง','สำเร็จแล้ว','หมดอายุ'], cur = TABS.indexOf(s.myTab)>=0 ? s.myTab : 'ใช้ได้';
+        const items = this.myItems(), TABS = ['ใช้ได้','สำเร็จแล้ว','หมดอายุ'], cur = TABS.indexOf(s.myTab)>=0 ? s.myTab : 'ใช้ได้';
         const cnt = t => items.filter(x=>x.tab===t).length, ready = cnt('ใช้ได้');
-        // Wording (PO/UXUI): แยกให้ชัดว่าเป็นของที่ "ได้มาแล้ว" ไม่ใช่ของที่แลกได้ · การจัดส่งเป็นแค่การติดตามพัสดุแบบง่ายใน phase นี้
-        const TAB_LABEL = {ใช้ได้:'รอใช้', จัดส่ง:'ติดตามพัสดุ', สำเร็จแล้ว:'เสร็จสิ้น', หมดอายุ:'หมดอายุ'};
+        // Wording (PO/UXUI): แท็บแรก = รางวัลที่แลกมาแล้ว ยังไม่จบ (รอรับที่ร้าน / ส่งไปบ้าน) · สถานะล่าสุดอยู่บน badge · ระบบยังไม่มีติดตามพัสดุ จึงไม่มีแท็บจัดส่ง
+        const TAB_LABEL = {ใช้ได้:'แลกแล้ว', สำเร็จแล้ว:'เสร็จสิ้น', หมดอายุ:'หมดอายุ'};
         const list = items.filter(x=>x.tab===cur).sort((a,b)=>a.sort-b.sort);
         const chipC = {ใช้ได้:['var(--ok-soft)','var(--ok-ink)','var(--ok-line)'], จัดส่ง:['var(--brand-soft)','var(--brand-ink)','var(--brand-line)'], สำเร็จแล้ว:['var(--surface-2)','var(--muted)','var(--line)'], หมดอายุ:['var(--surface-2)','var(--faint)','var(--line)']};
-        const EMPTY = {ใช้ได้:'ยังไม่มีรางวัลที่รอใช้ · รางวัลที่แลกหรือได้จากแคมเปญจะมาอยู่ที่นี่', จัดส่ง:'ไม่มีพัสดุที่ต้องติดตาม', สำเร็จแล้ว:'ยังไม่มีรายการที่ใช้หรือได้รับแล้ว', หมดอายุ:'ไม่มีรายการที่หมดอายุ'};
+        const EMPTY = {ใช้ได้:'ยังไม่มีรางวัลที่แลกไว้ · ของรางวัลที่แลกหรือได้จากแคมเปญจะมาอยู่ที่นี่จนกว่าจะได้รับของ', จัดส่ง:'ไม่มีพัสดุที่ต้องติดตาม', สำเร็จแล้ว:'ยังไม่มีรายการที่ใช้หรือได้รับแล้ว', หมดอายุ:'ไม่มีรายการที่หมดอายุ'};
         return {
           myHasAny: items.length>0, myNone: items.length===0,
           myTabs: TABS.map(t=>{ const on = t===cur, n = cnt(t); return {label: (TAB_LABEL[t]||t)+(n ? ' '+n : ''), on:String(on), pick:()=>this.setState({myTab:t}),
             style:"appearance:none;flex:none;background:none;border:0;cursor:pointer;padding:8px 0 10px;margin-bottom:-1px;white-space:nowrap;font:"+(on?700:400)+" 18px 'DB HeaventRounded';color:"+(on?'var(--ink)':'var(--muted)')+';border-bottom:2px solid '+(on?'var(--ink)':'transparent')}; }),
-          myList: list.map(x=>{ const cc = chipC[x.tab]; const past = x.tab==='สำเร็จแล้ว' || x.tab==='หมดอายุ'; return {...x, open:()=>this.openMy(x.ref),
+          myList: list.map(x=>{ const cc = x.tone==='brand' ? ['var(--brand-soft)','var(--brand-ink)','var(--brand-line)'] : chipC[x.tab]; const past = x.tab==='สำเร็จแล้ว' || x.tab==='หมดอายุ'; return {...x, open:()=>this.openMy(x.ref),
             imgStyle:'width:64px;height:64px;flex:none;border-radius:8px;object-fit:cover;object-position:center center;background:var(--surface-3);border:1px solid var(--line)'+(past?';filter:grayscale(1);opacity:.6':''),
             noteStyle:"font:"+(x.urgent?'700':'400')+" 16px/1.35 'DB HeaventRounded';color:"+(x.urgent?'var(--danger-ink)':'var(--ink-2)'),
             chipStyle:"flex:none;align-self:flex-start;border-radius:9999px;padding:1px 10px;font:700 14px 'DB HeaventRounded';white-space:nowrap;background:"+cc[0]+';color:'+cc[1]+';border:1px solid '+cc[2]}; }),
           myTabEmpty: list.length===0, myTabEmptyText: EMPTY[cur],
-          myBadgeOn: ready>0, nav4Badge: standardUp && ready>0, myBadge: String(ready), myBadgeAria: 'รอใช้ '+ready+' รายการ',
+          myBadgeOn: ready>0, nav4Badge: standardUp && ready>0, myBadge: String(ready), myBadgeAria: 'รางวัลที่แลกแล้ว '+ready+' รายการ',
           goRewardsAll: () => this.setState({tab:'catalog', stack:[]})
         };
       })(),
