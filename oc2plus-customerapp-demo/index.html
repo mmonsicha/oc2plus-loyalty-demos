@@ -2239,30 +2239,22 @@ input:focus,textarea:focus{outline:none;border-color:#32a9ff!important;box-shado
       </div>
 
       <div class="scr" style="flex:1;overflow-y:auto;min-height:0;padding:4px 20px 20px">
+        <!-- การ์ดคำขอ ใช้ pattern เดียวกับรายการในรางวัลของฉัน: รูป 64 · ชื่อ · meta · note · badge สถานะขวาบน -->
         <sc-for list="{{ reqRows }}" as="r" hint-placeholder-count="4">
           <div style="display:flex;gap:14px;padding:14px 0;align-items:flex-start;border-bottom:1px solid var(--line-soft)">
-            <div aria-hidden="true" style="width:52px;height:52px;flex:none;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)"><span style="display:contents"><i data-lucide="{{ r.chIcon }}" style="width:22px;height:22px"></i></span></div>
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
-                <span style="font:500 19px/1.25 'DB HeaventRounded';color:var(--ink);min-width:0;overflow-wrap:anywhere">{{ r.label }}</span>
-                <span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span>
-              </div>
-              <div style="font:400 16px/1.35 'DB HeaventRounded';color:var(--muted);margin-top:2px">{{ r.chLabel }} · ส่งเมื่อ {{ r.date }}</div>
-
+            <div aria-hidden="true" style="width:64px;height:64px;flex:none;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted)"><span style="display:contents"><i data-lucide="{{ r.chIcon }}" style="width:26px;height:26px"></i></span></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+              <span style="font:500 19px/1.25 'DB HeaventRounded';color:var(--ink);overflow-wrap:anywhere">{{ r.label }}</span>
+              <span style="font:400 15px/1.3 'DB HeaventRounded';color:var(--muted)">ส่งเมื่อ {{ r.date }}</span>
+              <span style="{{ r.noteStyle }}">{{ r.note }}</span>
               <sc-if value="{{ r.approved }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
-                  <span style="font:700 17px 'DB HeaventRounded';color:var(--ok-ink);font-variant-numeric:tabular-nums">+{{ r.points }} แต้ม</span>
-                  <button type="button" onClick="{{ reqGoHistory }}" style="background:none;border:0;padding:4px 0;cursor:pointer;font:500 16px 'DB HeaventRounded';color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px">ดูประวัติแต้ม</button>
-                </div>
-              </sc-if>
-              <sc-if value="{{ r.pending }}" hint-placeholder-val="{{ false }}">
-                <div style="font:400 16px/1.4 'DB HeaventRounded';color:var(--muted);margin-top:6px">ร้านจะตรวจภายใน 1–2 วันทำการ</div>
+                <button type="button" onClick="{{ reqGoHistory }}" style="align-self:flex-start;margin-top:4px;background:none;border:0;padding:2px 0;cursor:pointer;font:500 16px 'DB HeaventRounded';color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px">ดูประวัติแต้ม</button>
               </sc-if>
               <sc-if value="{{ r.rejected }}" hint-placeholder-val="{{ false }}">
-                <p style="margin:6px 0 0;font:400 16px/1.45 'DB HeaventRounded';color:var(--danger-ink)">{{ r.reason }}</p>
-                <button type="button" onClick="{{ reqResubmit }}" style="margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font:700 17px 'DB HeaventRounded';color:var(--ink-2);cursor:pointer">ส่งใหม่</button>
+                <button type="button" onClick="{{ reqResubmit }}" style="align-self:flex-start;margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font:700 17px 'DB HeaventRounded';color:var(--ink-2);cursor:pointer">ส่งใหม่</button>
               </sc-if>
             </div>
+            <span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span>
           </div>
         </sc-for>
 
@@ -4894,9 +4886,11 @@ class Component extends DCLogic {
       ovRequests: top==='requests',
       reqPendingCount: REQS.concat(REQS_MORE).filter(r=>r.st==='pending').length || '',
       reqRows: reqList.map(r=>{
-        const c = {pending:['var(--warn-ink)','รอตรวจ'], approved:['var(--ok-ink)','อนุมัติแล้ว'], rejected:['var(--danger-ink)','ไม่ผ่าน']}[r.st];
-        return {...r, approved:r.st==='approved', rejected:r.st==='rejected', pending:r.st==='pending', statusLabel:c[1],
-          statusStyle:"flex:none;font:700 16px 'DB HeaventRounded';color:"+c[0],
+        const c = {pending:['var(--warn-soft)','var(--warn-ink)','var(--warn-line)','รอตรวจ'], approved:['var(--ok-soft)','var(--ok-ink)','var(--ok-line)','อนุมัติแล้ว'], rejected:['var(--danger-soft, #fff1f2)','var(--danger-ink)','var(--danger-line, #fecdd3)','ไม่ผ่าน']}[r.st];
+        const note = r.st==='approved' ? 'ได้รับ +'+r.points+' แต้ม' : r.st==='pending' ? 'ร้านจะตรวจภายใน 1–2 วันทำการ' : (r.reason||'');
+        return {...r, approved:r.st==='approved', rejected:r.st==='rejected', pending:r.st==='pending', statusLabel:c[3], note,
+          statusStyle:"flex:none;align-self:flex-start;border-radius:9999px;padding:1px 10px;font:700 14px 'DB HeaventRounded';white-space:nowrap;background:"+c[0]+';color:'+c[1]+';border:1px solid '+c[2],
+          noteStyle:"font:"+(r.st==='approved'?'700':'400')+" 16px/1.35 'DB HeaventRounded';color:"+(r.st==='approved'?'var(--ok-ink)':r.st==='rejected'?'var(--danger-ink)':'var(--ink-2)'),
           chIcon: r.ch==='receipt'?'receipt':'shopping-bag', chLabel: r.ch==='receipt'?'ใบเสร็จ':'มาร์เก็ตเพลส'};
       }),
       reqQ: s.reqQ, reqHasQ: !!s.reqQ, reqEmpty: reqList.length===0,
